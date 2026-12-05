@@ -128,9 +128,11 @@ class ParseSectorInput:
             star = Star.parse_line_into_star(line, dummy, 'scaled', 'scaled')
             if not star:
                 continue
+            newline = line.strip('\n')
             subsec = star.subsector()
             subname = subsector_names[subsec]
-            sector[subname].items.append(line.strip('\n'))
+            sector[subname].items.append(newline)
+            sector.tradezones[star.zone].append(newline)
 
         return sector
 
