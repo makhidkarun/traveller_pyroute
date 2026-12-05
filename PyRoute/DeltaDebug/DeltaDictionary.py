@@ -110,7 +110,7 @@ class DeltaDictionary(dict):
 
         return result
 
-    def trade_zone_list(self) -> set[str]:
+    def trade_zone_list(self) -> list[str]:
         result = []
         for sector_name in self:
             sublist = self[sector_name].trade_zone_list()
