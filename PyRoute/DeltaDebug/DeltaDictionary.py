@@ -76,6 +76,14 @@ class DeltaDictionary(dict):
 
         return new_dict
 
+    def trade_zone_subset(self, trade_zones) -> "DeltaDictionary":
+        new_dict = DeltaDictionary()
+        for sector_name in self:
+            sector_dict = self[sector_name].trade_zone_subset(trade_zones)
+            new_dict[sector_name] = sector_dict
+
+        return new_dict
+
     def sector_list(self) -> list[str]:
         result = list(self.keys())
         result.sort()
@@ -292,6 +300,17 @@ class SectorDictionary(dict):
                     continue
 
         result.headers = nu_headers
+
+        return result
+
+    def trade_zone_subset(self, trade_zones) -> Self:
+        raw_lines = []
+
+        for item in self.tradezones:
+            if item not in trade_zones:
+                raw_lines.extend(self.tradezones[item])
+
+        result = self.drop_lines(raw_lines)
 
         return result
 
