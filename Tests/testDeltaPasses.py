@@ -10,6 +10,7 @@ from PyRoute.DeltaPasses.Canonicalisation import Canonicalisation
 from PyRoute.DeltaDebug.DeltaReduce import DeltaReduce
 from PyRoute.DeltaPasses.FullLineReduce import FullLineReduce
 from PyRoute.DeltaPasses.ImportanceLineReduce import ImportanceLineReduce
+from PyRoute.DeltaPasses.TradeZoneReducer import TradeZoneReducer
 from PyRoute.DeltaPasses.WidenHoleReducer import WidenHoleReducer
 from PyRoute.DeltaStar import DeltaStar
 from PyRoute.Inputs.ParseStarInput import ParseStarInput
@@ -371,6 +372,34 @@ class testDeltaPasses(baseTest):
             '# Alleg: ImDv: "Third Imperium, Domain of Vland"',
         ]
         self.assertEqual(expected_headers, nu_sector.headers)
+
+    def test_trade_zone_reduction_of_sector(self) -> None:
+        sourcefile = self.unpack_filename('DeltaFiles/Dagudashaag-spiked.sec')
+        args = self._make_args_no_line()
+        args.interesting_line = 'duplicated'
+        args.interesting_type = 'AssertionError'
+
+        sector = SectorDictionary.load_traveller_map_file(sourcefile)
+
+        delta = DeltaDictionary()
+        delta[sector.name] = sector
+        result, msg = delta.is_well_formed()
+        self.assertTrue(result, msg)
+
+        reducer = DeltaReduce(delta, args)
+        reducer.is_initial_state_interesting()
+
+        reduction_pass = TradeZoneReducer(reducer)
+
+        self.assertTrue(reduction_pass.preflight(), "Input should be reducible")
+        reduction_pass.run()
+
+        reducer.is_initial_state_interesting()
+
+        # verify final-state summary
+        expected_trade_zones = ['A']
+        self.assertEqual(expected_trade_zones, reducer.sectors.trade_zone_list(), "Unexpected trade zone set after reduction")
+        self.assertEqual(77, len(reducer.sectors.lines), "Unexpected number of lines after reduction")
 
     def _make_args(self) -> argparse.ArgumentParser:
         args = argparse.ArgumentParser(description='PyRoute input minimiser.')
