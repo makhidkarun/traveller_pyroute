@@ -32,9 +32,10 @@ PyRoute's version of delta debugging takes a list of input sectors, a definition
 
 This default setting works reasonably well - in the worked example below, starting with Zarushagar and a broken copy of Dagudashaag (approx 1050 stars in total), those default settings reduced the input to 1 sector file (Dagudashaag) with only 2 star systems in it.
 
-There are two extra, currently-experimental, passes available:
+There are three extra, currently-experimental, passes available:
 - Discarding irrelevant _portions_ (eg trade codes, high/low TL) of a given star system (runs after single-system discard)
 - Discarding irrelevant _pairs_ (not merely adjacent pairs) of star systems (runs after portion discard)
+- Discarding irrelevant _trade zones_ (runs after allegiance discard)
 
 You might need one or more of these experimental passes if your particular problem doesn't reduce well with the standard ones.
 
@@ -143,6 +144,7 @@ Debugging:
   --within-line         Try to remove irrelevant components (eg base codes)
                         from _within_ individual lines
   --no-allegiance       Skip removing irrelevant allegiances
+  --trade-zone          Try to remove irrelevant trade zones
   --assume-interesting  Assume initial input is interesting.
 ```
 
@@ -239,6 +241,10 @@ could get shrunk to (dropping capitals, other trade codes, nobles, bases, and se
 0627 Taku                 AA676AD-C                                       { 1 }  (B58+5) [AA9G]      -  - 100 14 ImDa K1 V           Xb:0524 Xb:1029                          
 ```
 
+```--trade-zone```: Enable trade zone reduction, running after allegiance reduction.
+
+Try removing whole trade zone codes that might be irrelevant.  This treats R and F, and likewise A and U, codes as separate.
+Running this pass on one test file, resulted in removing all trade zone codes except A.
 
 What does it do?
 ----------------
