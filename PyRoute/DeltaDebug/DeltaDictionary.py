@@ -102,6 +102,16 @@ class DeltaDictionary(dict):
 
         return result
 
+    def trade_zone_list(self) -> set[str]:
+        result = []
+        for sector_name in self:
+            sublist = self[sector_name].trade_zone_list()
+            result.extend(sublist)
+
+        result = list(set(result))
+        result.sort()
+        return result
+
     @property
     def lines(self) -> list[str]:
         result = list()
@@ -297,6 +307,16 @@ class SectorDictionary(dict):
         result = set()
         for allegiance_name in self.allegiances:
             result.add(allegiance_name)
+        return result
+
+    def trade_zone_list(self) -> list[str]:
+        result = []
+        for item in self.tradezones:
+            if 0 < len(self.tradezones[item]):
+                result.append(item)
+
+        result.sort()
+
         return result
 
     def drop_lines(self, lines_to_drop) -> Self:
