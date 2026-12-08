@@ -30,6 +30,7 @@ from PyRoute.DeltaPasses.SingleLineReducer import SingleLineReducer
 from PyRoute.DeltaPasses.SubsectorReducer import SubsectorReducer
 from PyRoute.DeltaPasses.TradeCodeLineReduce import TradeCodeLineReduce
 from PyRoute.DeltaPasses.TradeCodeTrimLineReduce import TradeCodeTrimLineReduce
+from PyRoute.DeltaPasses.TradeZoneReducer import TradeZoneReducer
 from PyRoute.DeltaPasses.TwoLineReducer import TwoLineReducer
 from PyRoute.DeltaPasses.WidenHoleReducer import WidenHoleReducer
 from PyRoute.DeltaPasses.ZoneLineReduce import ZoneLineReduce
@@ -64,6 +65,7 @@ class DeltaReduce:
         self.sector_reducer = SectorReducer(self)
         self.allegiance_reducer = AllegianceReducer(self)
         self.subsector_reducer = SubsectorReducer(self)
+        self.trade_zone_reducer = TradeZoneReducer(self)
         self.single_line_reducer = SingleLineReducer(self)
         self.two_line_reducer = TwoLineReducer(self)
         self.breacher = WidenHoleReducer(self)
@@ -96,6 +98,9 @@ class DeltaReduce:
 
     def reduce_subsector_pass(self) -> None:
         self.subsector_reducer.run(False)
+
+    def reduce_trade_zone_pass(self, singleton_only=False) -> None:
+        self.trade_zone_reducer.run(singleton_only)
 
     def reduce_line_pass(self, singleton_only=False) -> None:
         self.single_line_reducer.run(singleton_only)

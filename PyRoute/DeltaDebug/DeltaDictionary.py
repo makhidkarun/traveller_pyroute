@@ -7,6 +7,7 @@ import codecs
 import copy
 import logging
 import os
+from collections import defaultdict
 from typing import Optional
 from typing_extensions import Self
 
@@ -75,6 +76,14 @@ class DeltaDictionary(dict):
 
         return new_dict
 
+    def trade_zone_subset(self, trade_zones) -> "DeltaDictionary":
+        new_dict = DeltaDictionary()
+        for sector_name in self:
+            sector_dict = self[sector_name].trade_zone_subset(trade_zones)
+            new_dict[sector_name] = sector_dict
+
+        return new_dict
+
     def sector_list(self) -> list[str]:
         result = list(self.keys())
         result.sort()
@@ -99,6 +108,16 @@ class DeltaDictionary(dict):
             sublist = self[sector_name].allegiance_list()
             result.update(sublist)
 
+        return result
+
+    def trade_zone_list(self) -> list[str]:
+        result = []
+        for sector_name in self:
+            sublist = self[sector_name].trade_zone_list()
+            result.extend(sublist)
+
+        result = list(set(result))
+        result.sort()
         return result
 
     @property
@@ -174,6 +193,7 @@ class SectorDictionary(dict):
         self.position = None
         self.allegiances = dict()
         self.headers = list()
+        self.tradezones = defaultdict(list)
 
     def update(self, __m, **kwargs) -> None:  # type: ignore
         for key in __m:
@@ -192,6 +212,7 @@ class SectorDictionary(dict):
 
         for subsector_name in self:
             foo[subsector_name] = copy.deepcopy(self[subsector_name])
+        foo.tradezones = copy.deepcopy(self.tradezones)
 
         for label in foo.allegiances:
             allegiance = foo.allegiances[label]
@@ -240,6 +261,8 @@ class SectorDictionary(dict):
             new_dict[subsector_name] = SubsectorDictionary(self[subsector_name].name, self[subsector_name].position)
             new_dict[subsector_name].items = None
 
+        new_dict = self._setup_tradezones_drop_lines(new_dict.lines, new_dict, True)
+
         return new_dict
 
     def allegiance_subset(self, allegiances) -> Self:
@@ -280,6 +303,17 @@ class SectorDictionary(dict):
 
         return result
 
+    def trade_zone_subset(self, trade_zones) -> Self:
+        raw_lines = []
+
+        for item in self.tradezones:
+            if item not in trade_zones:
+                raw_lines.extend(self.tradezones[item])
+
+        result = self.drop_lines(raw_lines)
+
+        return result
+
     def subsector_list(self) -> list[str]:
         result = list()
         for subsector_name in self:
@@ -294,11 +328,23 @@ class SectorDictionary(dict):
             result.add(allegiance_name)
         return result
 
+    def trade_zone_list(self) -> list[str]:
+        result = []
+        for item in self.tradezones:
+            if 0 < len(self.tradezones[item]):
+                result.append(item)
+
+        result.sort()
+
+        return result
+
     def drop_lines(self, lines_to_drop) -> Self:
         new_dict = self._setup_clone_sector_dict()
 
         for subsector_name in self:
             new_dict[subsector_name] = self[subsector_name].drop_lines(lines_to_drop)
+
+        new_dict = self._setup_tradezones_drop_lines(lines_to_drop, new_dict)
 
         return new_dict
 
@@ -320,11 +366,50 @@ class SectorDictionary(dict):
 
         return new_dict
 
+    def _setup_tradezones_drop_lines(self, lines_to_drop: list[str], new_dict, add: bool=False):
+        new_dict.tradezones = defaultdict(list)
+        for item in self.tradezones:
+            if add:
+                for nuline in self.tradezones[item]:
+                    if nuline not in lines_to_drop:
+                        continue
+                    new_dict.tradezones[item].append(nuline)
+            else:
+                for nuline in self.tradezones[item]:
+                    if nuline in lines_to_drop:
+                        continue
+                    new_dict.tradezones[item].append(nuline)
+
+        return new_dict
+
+    def _setup_tradezones_switch_lines(self, lines_to_switch: list[str], new_dict):
+        new_dict.tradezones = defaultdict(list)
+
+        for item in self.tradezones:
+            # assemble shortlist
+            shortlist = []
+            switchlist = []
+            for line in lines_to_switch:
+                if line[0] in self.tradezones[item]:
+                    shortlist.append(line[0])
+                    switchlist.append(line[1])
+
+            for line in self.tradezones[item]:
+                if line not in shortlist:
+                    new_dict.tradezones[item].append(line)
+
+            for line in switchlist:
+                new_dict.tradezones[item].append(line)
+
+        return new_dict
+
     def switch_lines(self, lines_to_switch) -> Self:
         new_dict = self._setup_clone_sector_dict()
 
         for subsector_name in self:
             new_dict[subsector_name] = self[subsector_name].switch_lines(lines_to_switch)
+
+        new_dict = self._setup_tradezones_switch_lines(lines_to_switch, new_dict)
 
         return new_dict
 
@@ -438,6 +523,14 @@ class SectorDictionary(dict):
             matches = [line for line in raw_lines if line.rfind(' ' + alg + ' ') > len(line) / 2]
             if 0 == len(matches):
                 return False, "Allegiance " + alg + " lacks matching starlines"
+
+        num_lines = len(self.lines)
+        trade_lines = 0
+        for item in self.tradezones:
+            trade_lines += len(self.tradezones[item])
+
+        if num_lines != trade_lines:
+            return False, "Direct number of lines " + str(num_lines) + " not equal to trade zone number of lines, " + str(trade_lines)
 
         return True, ""
 
