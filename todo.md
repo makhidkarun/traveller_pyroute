@@ -4,7 +4,7 @@ TODO list for PyRoute:
 - Add debug option to fix extensions in flight
 - Fully ruff-check codebase, production and tests
 - Someone other than @CyberiaResurrection uses delta debugging to minimise actually-fault-causing input
-- Add by-trade-zone delta debugging pass
+- ~~Add by-trade-zone delta debugging pass~~
 - Fix / verify runsuite.txt examples with the correct flags / files. Update the Readme to reference this file
 - @tjoneslo had done some work to improve / add options for the maps.  Land this
 - Add an installer package / download rather than install from source
