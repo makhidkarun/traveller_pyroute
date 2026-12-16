@@ -348,6 +348,12 @@ class TestTradeCode(unittest.TestCase):
             ('RsA RsB', 'RsA RsB', False, 'At most one research station allowed'),
             ('Ba Ri St', 'Ba Ri St', False, 'Code pair(s) ("Ba", "Ri"), ("Ba", "St"), ("Ri", "St") not in allowed list'),
             ('DolpW HumaW', '', False, 'Can only have at most one W-pop sophont'),
+            ('Dolp HumaW', '', False, 'Can only have at most one W-pop sophont'),
+            ('[Dolphin] HumaW', '', False, 'Can only have at most one W-pop sophont'),
+            ('(Dolphin) HumaW', '', False, 'Can only have at most one W-pop sophont'),
+            ('(Dolphin) Huma', '', False, 'Can only have at most one W-pop sophont'),
+            ('[Dolphin] Huma', '', False, 'Can only have at most one W-pop sophont'),
+            ('(Dolphin) [Human]', '', False, 'Can only have at most one W-pop sophont'),
             ('((Foo)', '(Foo)', True, ''),
             ('Ba X(Solomani)', 'Ba', True, ''),
             ('[Dolp] Ri', 'Ri [Dolp]', True, '')
