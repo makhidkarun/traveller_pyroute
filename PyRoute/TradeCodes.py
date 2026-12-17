@@ -237,9 +237,12 @@ class TradeCodes(object):
                 raw = raw[0:7]
                 codes.append(raw)
                 continue
-            # this isn't a sophont code
+            # this isn't a sophont code with a % code
             if not raw.startswith('(') and not raw.startswith('[') and \
                     not raw.endswith(')') and not raw.endswith(']'):
+                if 4 == len(raw) and raw.isalpha() and raw[-1] not in 'XW?':  # Sophont code without % marker
+                    self.logger.error("Received sophont code without % code: " + raw)
+                    raw += '0'
                 codes.append(raw)
                 continue
             if raw.startswith('(') or raw.startswith('['):  # this _is_ a sophont code
