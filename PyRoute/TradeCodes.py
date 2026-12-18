@@ -152,7 +152,7 @@ class TradeCodes(object):
             self.codes.remove(item)
         return homeworlds_found
 
-    def _preprocess_initial_codes(self, initial_codes, depth: int = 0):
+    def _preprocess_initial_codes(self, initial_codes: str, depth: int = 0) -> tuple[list[str], str]:
         raw_codes = initial_codes.split()
         # look for successive codes that should be part of the same name (eg  "(Carte" , then "Blanche)", becoming
         # "(Carte Blanche)", and bolt them together
