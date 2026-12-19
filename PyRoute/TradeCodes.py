@@ -152,7 +152,7 @@ class TradeCodes(object):
             self.codes.remove(item)
         return homeworlds_found
 
-    def _preprocess_initial_codes(self, initial_codes, depth: int = 0):
+    def _preprocess_initial_codes(self, initial_codes: str, depth: int = 0) -> tuple[list[str], str]:
         raw_codes = initial_codes.split()
         # look for successive codes that should be part of the same name (eg  "(Carte" , then "Blanche)", becoming
         # "(Carte Blanche)", and bolt them together
@@ -237,9 +237,12 @@ class TradeCodes(object):
                 raw = raw[0:7]
                 codes.append(raw)
                 continue
-            # this isn't a sophont code
+            # this isn't a sophont code with a % code
             if not raw.startswith('(') and not raw.startswith('[') and \
                     not raw.endswith(')') and not raw.endswith(']'):
+                if 4 == len(raw) and raw.isalpha() and raw[-1] not in 'XW?':  # Sophont code without % marker
+                    self.logger.error("Received sophont code without % code: " + raw)
+                    raw += '0'
                 codes.append(raw)
                 continue
             if raw.startswith('(') or raw.startswith('['):  # this _is_ a sophont code
