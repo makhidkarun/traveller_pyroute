@@ -112,6 +112,8 @@ def process() -> None:
                        help="Try to remove irrelevant components (eg base codes) from _within_ individual lines")
     delta.add_argument('--no-allegiance', dest="run_allegiance", default=True, action='store_false',
                        help="Skip removing irrelevant allegiances")
+    delta.add_argument('--trade-zone', dest="run_trade_zone", default=False, action='store_true',
+                       help="Try to remove irrelevant trade zones")
     delta.add_argument('--assume-interesting', dest="run_init", default=True, action='store_false',
                        help="Assume initial input is interesting.")
 
@@ -119,7 +121,7 @@ def process() -> None:
     args = parser.parse_args()
 
     # sanity check run arguments
-    if not (args.two_min or args.run_sector or args.run_subsector or args.run_line or args.run_within or args.run_allegiance):
+    if not (args.two_min or args.run_sector or args.run_subsector or args.run_line or args.run_within or args.run_allegiance or args.run_trade_zone):
         raise ValueError("Must select at least one reduction pass to run")
 
     galaxy = Galaxy(args.btn, args.max_jump)
@@ -179,6 +181,11 @@ def process() -> None:
     if args.run_allegiance:
         logger.error("Reducing by allegiance")
         reducer.reduce_allegiance_pass()
+        reducer.is_initial_state_interesting()
+
+    if args.run_trade_zone:
+        logger.error("Reducing by trade zone")
+        reducer.reduce_trade_zone_pass()
         reducer.is_initial_state_interesting()
 
     if args.run_subsector:
